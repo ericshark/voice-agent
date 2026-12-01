@@ -1,0 +1,23 @@
+[project]
+name = "voice-practice-studio"
+version = "0.1.0"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi>=0.120,<1",
+    "livekit-agents[silero]==1.9.0",
+    "python-dotenv>=1.0,<2",
+    "uvicorn>=0.38,<1",
+]
+
+[dependency-groups]
+dev = ["httpx>=0.28,<1", "pytest>=8,<10", "ruff>=0.14,<1"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]

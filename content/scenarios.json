@@ -1,0 +1,80 @@
+{
+  "cafe": {
+    "name": "The café mix-up",
+    "category": "Everyday errands",
+    "role": "Barista",
+    "image": "/images/cafe.webp",
+    "rules": "The learner ordered a coffee with oat milk. The drink on the counter contains whole milk. You can replace it for free and it takes two minutes. Let the learner explain the issue, then help them confirm the replacement. Ask one natural clarifying question before resolving it.",
+    "translations": {
+      "en": {
+        "goal": "Your coffee came with the wrong milk. Explain the mix-up and confirm what the barista will make next.",
+        "partner": "Barista",
+        "opening": "Here's your latte. One latte with whole milk, right?",
+        "learner": "Actually, I asked for oat milk. Could you make it again?",
+        "followup": "Of course. An oat milk latte, same size? It'll take two minutes.",
+        "confirmation": "Yes, same size. Thanks for making it again.",
+        "closing": "You got it. I'll call your name when it's ready.",
+        "alternative": "I think there was a mix-up. Could you remake it with oat milk?"
+      },
+      "es": {
+        "goal": "Tu café llegó con la leche equivocada. Explica la confusión y confirma cómo te lo van a preparar.",
+        "partner": "Barista",
+        "opening": "Aquí tienes tu café con leche. Era con leche entera, ¿verdad?",
+        "learner": "En realidad, lo pedí con leche de avena. ¿Puedes prepararlo de nuevo?",
+        "followup": "Claro. Con leche de avena y del mismo tamaño, ¿no? Estará listo en dos minutos.",
+        "confirmation": "Sí, del mismo tamaño. Gracias por prepararlo de nuevo.",
+        "closing": "Perfecto. Te aviso cuando esté listo.",
+        "alternative": "Creo que hubo una confusión. ¿Podrías prepararlo con leche de avena?"
+      },
+      "fr": {
+        "goal": "Votre café a été préparé avec le mauvais lait. Expliquez le malentendu et confirmez la nouvelle commande.",
+        "partner": "Barista",
+        "opening": "Voici votre café au lait. Avec du lait entier, c'est bien ça ?",
+        "learner": "En fait, j'avais demandé du lait d'avoine. Vous pouvez le refaire ?",
+        "followup": "Bien sûr. Avec du lait d'avoine, dans la même taille ? Ce sera prêt dans deux minutes.",
+        "confirmation": "Oui, dans la même taille. Merci de le refaire.",
+        "closing": "Très bien. Je vous appelle dès que c'est prêt.",
+        "alternative": "Je crois qu'il y a eu un malentendu. Pourriez-vous le refaire avec du lait d'avoine ?"
+      }
+    }
+  },
+  "station": {
+    "name": "The delayed train",
+    "category": "Travel",
+    "role": "Station agent",
+    "image": "/images/station.webp",
+    "rules": "The learner's original train is delayed by 90 minutes. They need to arrive by 6 p.m. An express from platform 4 leaves at 4:40 p.m. and arrives at 5:35 p.m. Existing tickets are valid and there is no fee. Ask when they need to arrive, then offer the express and let them confirm the details.",
+    "translations": {
+      "en": {
+        "goal": "Your train is running late. Find an earlier way to get there and confirm the new departure details.",
+        "partner": "Station agent",
+        "opening": "Hi, your train is running ninety minutes late. What time do you need to arrive?",
+        "learner": "I need to get there by six. Is there another train I can take?",
+        "followup": "The four-forty express gets in at five thirty-five. It leaves from platform four.",
+        "confirmation": "So that's four-forty from platform four. Can I use this ticket?",
+        "closing": "Yes, your ticket is valid on the express. There’s no extra charge.",
+        "alternative": "Just to confirm, the express leaves at four-forty from platform four, right?"
+      },
+      "es": {
+        "goal": "Tu tren lleva retraso. Busca una forma de llegar antes y confirma la hora y el andén de salida.",
+        "partner": "Agente de estación",
+        "opening": "Hola. Tu tren lleva noventa minutos de retraso. ¿A qué hora tienes que llegar?",
+        "learner": "Tengo que llegar antes de las seis. ¿Hay otro tren que pueda tomar?",
+        "followup": "El exprés de las cuatro y cuarenta llega a las cinco y treinta y cinco. Sale del andén cuatro.",
+        "confirmation": "Entonces sale a las cuatro y cuarenta del andén cuatro. ¿Puedo usar este boleto?",
+        "closing": "Sí, tu boleto sirve para el exprés. No hay ningún cargo adicional.",
+        "alternative": "Solo para confirmar, el exprés sale a las cuatro y cuarenta del andén cuatro, ¿verdad?"
+      },
+      "fr": {
+        "goal": "Votre train a du retard. Trouvez un trajet qui vous permet d'arriver plus tôt et confirmez l'heure et le quai de départ.",
+        "partner": "Agent de gare",
+        "opening": "Bonjour. Votre train a quatre-vingt-dix minutes de retard. À quelle heure devez-vous arriver ?",
+        "learner": "Je dois arriver avant dix-huit heures. Y a-t-il un autre train que je peux prendre ?",
+        "followup": "L'express de seize heures quarante arrive à dix-sept heures trente-cinq. Il part du quai quatre.",
+        "confirmation": "Donc départ à seize heures quarante, quai quatre. Mon billet est valable ?",
+        "closing": "Oui, votre billet est valable dans l'express, sans supplément.",
+        "alternative": "Pour être sûr, l'express part bien à seize heures quarante du quai quatre ?"
+      }
+    }
+  }
+}
