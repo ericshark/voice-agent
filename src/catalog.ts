@@ -12,7 +12,16 @@ export const locales = Object.keys(languages) as Locale[];
 export const scenarioIds = Object.keys(scenarios) as ScenarioId[];
 
 export type Selection = { locale: Locale; scenario: ScenarioId };
-export type Turn = { id: string; role: 'partner' | 'learner'; text: string; final: boolean };
+const dialogueCues = ['opening', 'learner', 'followup', 'confirmation', 'closing'] as const;
+export type DemoCue = typeof dialogueCues[number] | 'alternative';
+export type Turn = {
+  id: string;
+  role: 'partner' | 'learner';
+  text: string;
+  final: boolean;
+  cue?: DemoCue;
+  english?: string;
+};
 export type Review = {
   status: 'ready' | 'insufficient' | 'unavailable';
   accomplishment?: string;
@@ -22,11 +31,16 @@ export type Review = {
 };
 
 export function buildDemo({ locale, scenario }: Selection) {
-  const scene = scenarios[scenario].translations[locale];
-  const turns: Turn[] = [scene.opening, scene.learner, scene.followup, scene.confirmation, scene.closing]
-    .map((text, index) => ({
-      id: `demo-${index}`, role: index % 2 === 0 ? 'partner' : 'learner', text, final: true,
-    }));
+  const translations = scenarios[scenario].translations;
+  const scene = translations[locale];
+  const turns = dialogueCues.map((cue, index) => ({
+    id: `demo-${cue}`,
+    cue,
+    role: index % 2 === 0 ? 'partner' : 'learner',
+    text: scene[cue],
+    final: true,
+    english: translations.en[cue],
+  } satisfies Turn));
   const review: Review = {
     status: 'ready',
     accomplishment: scenario === 'cafe'

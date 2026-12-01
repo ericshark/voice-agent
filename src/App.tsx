@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import {
   ArrowDown, ArrowRight, AudioLines, Check, ChevronRight, ClosedCaption, Coffee, Globe2, Headphones,
-  Mic, MicOff, Play, RotateCcw, Square, TrainFront, X,
+  Mic, MicOff, Pause, Play, RotateCcw, Square, TrainFront, Volume2, X,
 } from 'lucide-react';
 import {
   buildDemo, languages, locales, scenarioIds, scenarios,
-  type Locale, type Review, type ScenarioId, type Turn,
+  type DemoCue, type Locale, type Review, type ScenarioId, type Turn,
 } from './catalog';
+import { useDemoAudio } from './demoAudio';
 import type { LiveCall, LiveStatus } from './live';
 
 type Phase = 'idle' | 'demo' | 'live' | 'finishing' | 'review';
@@ -37,6 +38,7 @@ export function App() {
   const [playbackBlocked, setPlaybackBlocked] = useState(false);
   const [captions, setCaptions] = useState(true);
   const [demoReview, setDemoReview] = useState(false);
+  const [englishHelp, setEnglishHelp] = useState(false);
   const request = useRef<AbortController | null>(null);
   const call = useRef<LiveCall | null>(null);
   const waveform = useRef<HTMLDivElement>(null);
@@ -45,6 +47,9 @@ export function App() {
   const reviewHeading = useRef<HTMLHeadingElement>(null);
   const scene = scenarios[scenario];
   const translation = scene.translations[locale];
+  const demoAudio = useDemoAudio({ locale, scenario });
+  const showEnglish = locale !== 'en' && englishHelp;
+  const inDemo = phase === 'demo' || demoReview;
   const busy = phase === 'live' || phase === 'demo' || phase === 'finishing';
 
   useEffect(() => {
@@ -62,13 +67,14 @@ export function App() {
   useEffect(() => {
     const panel = transcript.current;
     if (panel) panel.scrollTop = panel.scrollHeight;
-  }, [lastTurn, captions]);
+  }, [lastTurn, captions, showEnglish]);
 
   useEffect(() => {
     if (phase === 'review' && review) reviewHeading.current?.focus();
   }, [phase, review]);
 
   function reset() {
+    demoAudio.stop();
     request.current?.abort();
     request.current = null;
     call.current = null;
@@ -132,16 +138,20 @@ export function App() {
     setCaptions(true);
     setTurns(buildDemo({ locale, scenario }).turns.slice(0, 1));
     setPhase('demo');
+    demoAudio.play('opening');
   }
 
   function advanceDemo() {
     const demo = buildDemo({ locale, scenario });
     if (turns.length >= demo.turns.length) {
+      demoAudio.stop();
       setReview(demo.review);
       setDemoReview(true);
       setPhase('review');
     } else {
-      setTurns(demo.turns.slice(0, turns.length + 2));
+      const next = demo.turns.slice(0, turns.length + 2);
+      setTurns(next);
+      demoAudio.play(next[next.length - 1].cue);
     }
   }
 
@@ -177,6 +187,16 @@ export function App() {
     : phase === 'demo' ? 'Scripted demo' : phase === 'review' ? 'Session complete' : 'Ready to practice';
   const useLive = liveAvailable && !demoReview;
   const primary = useLive ? startLive : startDemo;
+  const demoPlaying = demoAudio.playback?.status === 'playing';
+  const activeCue = demoAudio.playback?.cue ?? turns.at(-1)?.cue ?? 'opening';
+  const demoAudioLabel = demoAudio.playback?.status === 'paused' ? 'Resume audio'
+    : demoAudio.playback ? 'Pause audio' : 'Replay last line';
+
+  function cueAction(cue: DemoCue, label: string) {
+    if (demoAudio.playback?.cue !== cue) return `Play ${label}`;
+    return `${demoAudio.playback.status === 'paused' ? 'Resume' : 'Pause'} ${label}`;
+  }
+
   const canMute = phase === 'live' && status !== 'connecting' && status !== 'reconnecting';
 
   return (
@@ -226,11 +246,13 @@ export function App() {
                 );
               })}
             </div>
-            <div className="practice-tip"><Headphones size={19} /><p>For live practice, wear headphones and speak when you’re ready.</p></div>
+            <div className="practice-tip"><Headphones size={19} /><p>{inDemo || !liveAvailable
+              ? 'Replay or slow a line whenever you need another listen.'
+              : 'For live practice, wear headphones and speak when you’re ready.'}</p></div>
           </aside>
           <div className="main-column">
             <section className="studio" aria-label="Voice studio">
-              <div className="voice-stage" data-status={phase === 'live' ? status : phase}>
+              <div className="voice-stage" data-status={phase === 'live' ? status : demoPlaying ? 'speaking' : phase}>
                 <div className="stage-top">
                   <span className="voice-label"><AudioLines size={17} /> Voice studio</span>
                   <span className="status" role="status"><span />{liveStatus}</span>
@@ -249,6 +271,11 @@ export function App() {
                 <div className="scene-context">
                   <h2>{scene.name}</h2>
                   <p lang={locale}>{translation.goal}</p>
+                  {showEnglish && <p className="english-gloss" lang="en">{scene.translations.en.goal}</p>}
+                  {locale !== 'en' && (
+                    <button className="caption-toggle english-toggle" aria-pressed={englishHelp}
+                      onClick={() => setEnglishHelp(!englishHelp)}>{englishHelp ? 'Hide English help' : 'Show English help'}</button>
+                  )}
                 </div>
                 <div className="call-controls">
                   {(phase === 'idle' || phase === 'review') && (
@@ -279,8 +306,19 @@ export function App() {
                   )}
                 </div>
               </div>
+              {inDemo && (
+                <div className="demo-audio-bar" role="group" aria-label="Demo audio">
+                  <button className="audio-action" onClick={() => demoAudio.toggle(activeCue)}>
+                    {demoAudio.playback && demoAudio.playback.status !== 'paused' ? <Pause size={16} /> : <Volume2 size={17} />}
+                    {demoAudioLabel}
+                  </button>
+                  <button className="audio-action speed-button" aria-pressed={demoAudio.slow}
+                    onClick={demoAudio.toggleSpeed}>Slower audio</button>
+                </div>
+              )}
             </section>
 
+            {demoAudio.failed && inDemo && <p className="notice" role="status">Audio couldn’t play. Try the play button again or continue with the transcript.</p>}
             {error && <p className="notice" role="alert">{error}</p>}
             {playbackBlocked && phase === 'live' && (
               <div className="notice playback-notice">
@@ -297,7 +335,17 @@ export function App() {
                     <p className="accomplishment"><Check size={17} /> {review.accomplishment}</p>
                     <div className="review-grid">
                       <div><h3>You said</h3><blockquote lang={locale}>{review.quote}</blockquote></div>
-                      <div><h3>Try saying</h3><blockquote lang={locale}>{review.alternative}</blockquote></div>
+                      <div>
+                        <h3>Try saying</h3>
+                        <blockquote lang={locale}>{review.alternative}</blockquote>
+                        {demoReview && showEnglish && <p className="english-gloss" lang="en">{scene.translations.en.alternative}</p>}
+                        {demoReview && (
+                          <button className="audio-action review-audio" onClick={() => demoAudio.toggle('alternative')}>
+                            {demoAudio.playback?.cue === 'alternative' && demoAudio.playback.status !== 'paused' ? <Pause size={15} /> : <Volume2 size={16} />}
+                            {cueAction('alternative', 'suggested phrase')}
+                          </button>
+                        )}
+                      </div>
                     </div>
                     <p>{review.explanation}</p>
                   </>
@@ -315,12 +363,26 @@ export function App() {
               {captions && (turns.length ? (
                 <div className="turns" ref={transcript} tabIndex={0} role="region" aria-label="Conversation transcript">
                   <ol>
-                    {turns.map((turn) => (
-                      <li key={turn.id} className={turn.role}>
-                        <span>{turn.role === 'learner' ? demoReview || phase === 'demo' ? 'Sample learner' : 'You' : translation.partner}</span>
-                        <p lang={locale} className={turn.final ? undefined : 'partial'}>{turn.text}</p>
-                      </li>
-                    ))}
+                    {turns.map((turn, index) => {
+                      const cue = turn.cue;
+                      const speaker = turn.role === 'learner' ? inDemo ? 'Sample learner' : 'You' : translation.partner;
+                      const active = Boolean(cue && demoAudio.playback?.cue === cue && demoAudio.playback.status !== 'paused');
+                      return (
+                        <li key={turn.id} className={turn.role} data-playing={active}>
+                          <div>
+                            <span>{speaker}</span>
+                            <p lang={locale} className={turn.final ? undefined : 'partial'}>{turn.text}</p>
+                            {showEnglish && turn.english && <p className="english-gloss" lang="en">{turn.english}</p>}
+                          </div>
+                          {cue && (
+                            <button className="line-audio" aria-label={cueAction(cue, `line ${index + 1}, ${speaker}`)}
+                              onClick={() => demoAudio.toggle(cue)}>
+                              {active ? <Pause size={17} /> : <Volume2 size={17} />}
+                            </button>
+                          )}
+                        </li>
+                      );
+                    })}
                   </ol>
                 </div>
               ) : <p className="empty-transcript">{phase === 'idle' ? 'Your conversation will appear here when you start.' : 'Waiting for speech…'}</p>)}
@@ -337,7 +399,7 @@ export function App() {
           <li><Mic size={20} /><span><strong>Talk through the situation.</strong> In live practice, the AI partner listens and answers out loud. You can interrupt if you need to.</span></li>
           <li><ArrowDown size={20} /><span><strong>Review and repeat.</strong> Finish to see one phrase to try in your next conversation.</span></li>
         </ol>
-        <p className="dialog-note">The scripted demo walks you through a sample conversation without microphone access.</p>
+        <p className="dialog-note">In the demo, listen to each line and replay it at your own pace. The demo works without microphone access.</p>
       </dialog>
     </>
   );

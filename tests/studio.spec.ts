@@ -16,6 +16,7 @@ for (const locale of locales) {
       await page.getByRole('button', { name: 'Try the demo' }).click();
       const transcript = page.getByRole('region', { name: 'Conversation transcript' });
       await expect(transcript.getByText(translation.opening)).toBeVisible();
+      await expect(page.locator('.voice-stage')).toHaveAttribute('data-status', 'speaking');
       await page.getByRole('button', { name: 'Use sample reply' }).click();
       await page.getByRole('button', { name: 'Use sample reply' }).click();
       await page.getByRole('button', { name: 'See feedback' }).click();
@@ -99,4 +100,56 @@ test('the local session route accepts same-origin requests through Vite', async 
     body: JSON.stringify({ locale: 'en', scenario: 'cafe' }),
   })).status);
   expect(status).toBe(503);
+});
+
+test('demo audio can pause, resume, slow down, and switch lines', async ({ page }) => {
+  await page.addInitScript(() => {
+    const play = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function () {
+      this.addEventListener('ratechange', () => {
+        document.body.dataset.demoRate = String(this.playbackRate);
+      });
+      return play.call(this);
+    };
+  });
+  await page.goto('/');
+  await page.getByRole('radio', { name: 'Français' }).check();
+  await page.getByRole('button', { name: 'Show English help' }).click();
+  await expect(page.getByText(scenarios.cafe.translations.en.goal)).toBeVisible();
+  await page.getByRole('button', { name: 'Try the demo' }).click();
+
+  const audio = page.getByRole('group', { name: 'Demo audio' });
+  const transcript = page.getByRole('region', { name: 'Conversation transcript' });
+  const stage = page.locator('.voice-stage');
+  await expect(stage).toHaveAttribute('data-status', 'speaking');
+  await expect(transcript.getByText(scenarios.cafe.translations.en.opening)).toBeVisible();
+  await audio.getByRole('button', { name: 'Pause audio' }).click();
+  await expect(stage).toHaveAttribute('data-status', 'demo');
+  await audio.getByRole('button', { name: 'Slower audio' }).click();
+  await audio.getByRole('button', { name: 'Resume audio' }).click();
+  await expect(page.locator('body')).toHaveAttribute('data-demo-rate', '0.8');
+  await expect(stage).toHaveAttribute('data-status', 'speaking');
+
+  await page.getByRole('button', { name: 'Use sample reply' }).click();
+  await transcript.getByRole('button', { name: 'Play line 2, Sample learner' }).click();
+  await expect(transcript.getByRole('button', { name: 'Pause line 2, Sample learner' })).toBeVisible();
+  await expect(transcript.getByRole('button', { name: 'Play line 3, Barista' })).toBeVisible();
+  await page.getByRole('button', { name: 'Use sample reply' }).click();
+  await page.getByRole('button', { name: 'See feedback' }).click();
+  await page.getByRole('button', { name: 'Play suggested phrase' }).click();
+  await expect(stage).toHaveAttribute('data-status', 'speaking');
+  await page.getByRole('button', { name: 'Try again' }).click();
+  await expect(transcript.getByRole('listitem')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Exit demo' }).click();
+  await expect(stage).toHaveAttribute('data-status', 'idle');
+});
+
+test('a missing audio clip keeps the scripted conversation usable', async ({ page }) => {
+  await page.route('**/audio/demo/en/cafe/opening.mp3', (route) => route.fulfill({ status: 404 }));
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Try the demo' }).click();
+  await expect(page.getByText('Audio couldn’t play.', { exact: false })).toBeVisible();
+  await page.getByRole('button', { name: 'Use sample reply' }).click();
+  await expect(page.locator('.voice-stage')).toHaveAttribute('data-status', 'speaking');
+  await expect(page.getByText('Audio couldn’t play.', { exact: false })).toHaveCount(0);
 });

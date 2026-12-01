@@ -108,7 +108,7 @@ h1 { font: 520 clamp(2.65rem, 5.3vw, 4.6rem)/.99 var(--serif); letter-spacing: -
 .empty-transcript, .review > p { color: var(--muted); font-size: 14px; line-height: 1.55; margin-top: 7px; }
 .turns { overflow: auto; max-height: 285px; margin-top: 8px; }
 .turns ol { list-style: none; display: grid; gap: 8px; margin: 0; padding: 0; }
-.turns li { border-left: 3px solid #cdbcfa; padding: 6px 10px; background: #f7f3ff; border-radius: 0 7px 7px 0; }
+.turns li { border-left: 1px solid #cdbcfa; padding: 6px 10px; background: #f7f3ff; border-radius: 0 7px 7px 0; }
 .turns .learner { border-color: #a8c6a6; background: #f0f5ec; }
 .turns span { display: block; font-size: 12px; font-weight: 750; color: var(--muted); }
 .turns p { margin-top: 2px; font-size: 14px; line-height: 1.5; }
@@ -166,4 +166,46 @@ h1 { font: 520 clamp(2.65rem, 5.3vw, 4.6rem)/.99 var(--serif); letter-spacing: -
 }
 @media (prefers-reduced-motion: reduce) {
   .waveform i { animation: none !important; transition: none; }
+}
+
+.demo-audio-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px clamp(15px, 2vw, 24px);
+  border-top: 1px solid var(--line);
+  background: #f6f2fb;
+}
+.audio-action, .line-audio {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--violet);
+  font-size: 13px;
+  font-weight: 700;
+}
+.audio-action { padding-inline: 9px; }
+.audio-action:hover, .line-audio:hover { background: var(--lavender); }
+.speed-button[aria-pressed='true'] { background: var(--lavender); border-color: #b9a8d3; }
+.english-toggle { display: block; }
+.english-gloss, .turns .english-gloss { color: var(--muted); font-size: 13px; }
+.review-grid .english-gloss { margin-top: 6px; }
+.review-audio { margin: 4px 0 -3px -7px; }
+.turns li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  transition: background-color 120ms ease-out;
+}
+.turns li[data-playing='true'] { background: #eee6fa; }
+.line-audio { flex: 0 0 44px; padding: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .turns li { transition: none; }
 }

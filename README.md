@@ -21,7 +21,7 @@ uv run uvicorn voice_studio.api:app --host 127.0.0.1 --port 8000
 npm run dev
 ```
 
-Open [http://127.0.0.1:5173](http://127.0.0.1:5173) and choose **Try the demo** for a scripted walkthrough. The demo runs without a microphone or provider credentials.
+Open [http://127.0.0.1:5173](http://127.0.0.1:5173) and choose **Try the demo** for a scripted walkthrough. The demo runs without a microphone or provider credentials. Listen to the partner, replay individual lines or coaching phrases, and slow the audio when needed. Spanish and French include optional English help.
 
 ### Live conversations
 
@@ -66,3 +66,13 @@ The café and station card photos were created with built-in image generation an
 
 - Café prompt. Landscape 3:2 editorial photograph for an adult language practice lesson, close-up of an ivory ceramic cappuccino cup and saucer in the foreground of a real neighborhood café, warm cream plaster wall, muted terracotta bench, walnut counter, soft light entering from left, visible small natural details and tactile materials. Understated magazine travel photography, true to life, subtle grain, warm neutral palette, medium-depth of field, relaxed atmosphere. Designed to crop to a short horizontal card, main cup and counter mid-frame. No identifiable people, text or logos.
 - Station prompt. Landscape 3:2 editorial photograph for an adult language practice lesson, eye-level view down a real European intercity railway platform with a muted sage and cream passenger train to the right, arched steel and glass canopy receding into an atmospheric perspective, warm late-afternoon light with cool stone, calm and realistic with subtle grain. Understated magazine travel photography, medium wide framing designed to crop to a short horizontal card. No legible signs, text or logos, no identifiable people.
+
+## Demo audio
+
+The bundled MP3s were synthesized locally with [Kokoro-82M v1.0](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0). The browser loads a clip when it plays. The audio generator is separate from the app runtime.
+
+To regenerate the clips after editing the script, download `kokoro-v1.0.int8.onnx` and `voices-v1.0.bin` from the [Kokoro ONNX model release](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.1), then run the generator with those files.
+
+```sh
+uv run scripts/make-demo-audio.py /path/to/kokoro-v1.0.int8.onnx /path/to/voices-v1.0.bin
+```
